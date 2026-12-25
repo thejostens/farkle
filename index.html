@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jostens Farkle Scorecard</title>
+<meta name="claude:search" content="A score card for the dice game Farkle. Add players, tap a round box to build up a turn score with quick-add buttons or mark a Farkle, and the card keeps running totals toward 10,000. Includes a scoring reference sheet, a crown on the leader and confetti when someone reaches the target. Phone-sized dark table with a burgundy and gold look.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farkle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#120c0d">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#f4efe9;--card:#fffaf5;--line:#e0d5c8;--ink:#2a1d1d;--mute:#7c6d68;--fill:#f3dcd6;--fillink:#9b2c2c;--accent:#9b2c2c;--gold:#9a7400;--goldbg:#f4e8bf;--sheet:#fffaf5;--bad:#b33}
+@media (prefers-color-scheme:dark){:root{--bg:#120c0d;--card:#1c1415;--line:#33262a;--ink:#eee2dd;--mute:#a08f8c;--fill:#44222a;--fillink:#ff9d9d;--accent:#ff8f8f;--gold:#d8b23a;--goldbg:#2a2410;--sheet:#231a1b;--bad:#ff7b7b}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px;max-width:760px;margin:0 auto}
+.bar h1{font-size:16px;margin:0;flex:1 1 100%;letter-spacing:.2px}
+.bar .sp{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:600;font-size:14px}
+.pill:active{background:var(--fill)}
+.goal{color:var(--mute);font-size:13px}
+</style>
+<header class="bar">
+  <h1>Jostens Farkle Scorecard</h1>
+  <span class="goal">First to <span class="num">10,000</span></span><span class="sp"></span>
+  <button class="pill" id="rulesBtn" type="button">Scoring</button>
+  <button class="pill" id="addBtn" type="button">+ Player</button>
+  <button class="pill" id="newBtn" type="button">New game</button>
+</header>
+
+<style>
+.banner{max-width:760px;margin:0 auto 6px;padding:0 12px}
+.banner div{background:var(--goldbg);color:var(--gold);border-radius:12px;padding:8px 12px;font-weight:700;text-align:center;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 8px 24px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);height:42px;padding:0;text-align:center}
+tr>*:last-child{border-right:0}
+tbody tr:last-child>*{border-bottom:0}
+.rd{position:sticky;left:0;z-index:1;background:var(--card);width:40px;min-width:40px;color:var(--mute);font-size:13px;font-weight:600}
+thead th{height:62px;background:var(--goldbg)}
+thead .rd{background:var(--goldbg);z-index:2}
+.pname{width:100%;height:61px;border:0;background:none;padding:2px 4px;min-width:84px;display:block}
+.pname b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;margin:0 auto}
+.pname span{display:block;font-size:20px;font-weight:800;color:var(--gold)}
+.cell{width:100%;height:41px;border:0;background:none;font-size:17px;font-weight:600;min-width:84px;display:block}
+.cell.on{background:var(--fill);color:var(--fillink)}
+.cell.far{color:var(--bad);font-size:13px;font-weight:700;letter-spacing:.5px}
+.cell.next{box-shadow:inset 0 0 0 1px var(--line)}
+.cell:active{outline:2px solid var(--accent);outline-offset:-2px}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:10px 0 0}
+</style>
+<div class="banner" id="banner" hidden><div id="bannerText"></div></div>
+<main class="wrap">
+  <div class="scroll"><table id="card"><thead></thead><tbody></tbody></table></div>
+  <p class="hint">Tap a box to score that turn. Tap a name to rename or remove a player.</p>
+</main>
+
+<style>
+.back{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.back[hidden]{display:none}
+.sheet{background:var(--sheet);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h2{margin:0 0 2px;font-size:18px}
+.sheet p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.turn{font-size:40px;font-weight:800;text-align:center;margin:2px 0 2px;color:var(--gold)}
+.trail{min-height:18px;text-align:center;color:var(--mute);font-size:13px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;font-weight:700}
+.opt:active{background:var(--fill)}
+.row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.go{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn.warn{color:var(--bad)}
+.name{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;padding:0 12px}
+.rules{width:100%;border-collapse:collapse;margin-bottom:8px}
+.rules td{height:auto;border:0;border-bottom:1px solid var(--line);padding:7px 2px;text-align:left;font-size:15px}
+.rules td:last-child{text-align:right;font-weight:700}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.cheer{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:21;pointer-events:none;font-size:36px;font-weight:900;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.5);opacity:0;white-space:nowrap}
+.cheer.bad{color:var(--bad)}
+.cheer.go{animation:cheer 1.8s ease-out}
+.cheer.bad.go{animation:wob 1.4s ease-out}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@keyframes wob{0%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}12%{opacity:1;transform:translate(-56%,-50%) rotate(-6deg)}24%{transform:translate(-44%,-50%) rotate(6deg)}36%{transform:translate(-54%,-50%) rotate(-4deg)}48%{transform:translate(-47%,-50%) rotate(3deg)}60%{transform:translate(-50%,-50%) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30%) rotate(8deg)}}
+</style>
+<canvas id="fx" hidden></canvas><div class="cheer" id="cheer"></div>
+<div class="back" id="back" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const TARGET=10000,KEY='farkle-scorecard-v1';
+const ADDS=[50,100,200,300,400,500,600,1000,1500,2000,2500,3000];
+const RULES=[['Single 1','100'],['Single 5','50'],['Three 1s','1,000'],['Three 2s','200'],['Three 3s','300'],['Three 4s','400'],['Three 5s','500'],['Three 6s','600'],['Four of a kind','1,000'],['Five of a kind','2,000'],['Six of a kind','3,000'],['Straight 1 to 6','1,500'],['Three pairs','1,500'],['Four of a kind + a pair','1,500'],['Two triplets','2,500']];
+let state={players:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=n=>n.toLocaleString('en-US');
+const total=p=>p.turns.reduce((a,v)=>a+(v||0),0);
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(hot){
+  let s=hot&&hot.players?hot:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  if(s&&Array.isArray(s.players)&&s.players.length){s.players.forEach(p=>{if(!Array.isArray(p.turns))p.turns=[]});state=s}
+  else state={players:[{id:uid(),name:'Player 1',turns:[]},{id:uid(),name:'Player 2',turns:[]}]};
+}
+function render(){
+  const P=state.players,T=P.map(total),best=Math.max(0,...T);
+  const rounds=Math.max(10,Math.max(0,...P.map(p=>p.turns.length))+1);
+  $('card').tHead.innerHTML='<tr><th class="rd">Rd</th>'+P.map((p,i)=>`<th><button class="pname" type="button" data-p="${p.id}"><b>${best>0&&T[i]===best?'👑 ':''}${esc(p.name)}</b><span class="num">${fmt(T[i])}</span></button></th>`).join('')+'</tr>';
+  let h='';
+  for(let r=0;r<rounds;r++){
+    h+=`<tr><th class="rd num">${r+1}</th>`+P.map(p=>{
+      const v=p.turns[r],has=v!=null;
+      return `<td><button type="button" class="cell num ${!has?(r===p.turns.length?'next':''):v===0?'far':'on'}" data-p="${p.id}" data-r="${r}" aria-label="${esc(p.name)} round ${r+1}">${!has?'':v===0?'FARKLE':fmt(v)}</button></td>`}).join('')+'</tr>';
+  }
+  $('card').tBodies[0].innerHTML=h;
+  const done=best>=TARGET;
+  $('banner').hidden=!done;
+  if(done){const w=P.filter((p,i)=>T[i]===best).map(p=>p.name);
+    $('bannerText').textContent=w.length>1?`Tied at ${fmt(best)}: ${w.join(' and ')}`:`${w[0]} leads with ${fmt(best)}. Everyone else gets one last turn.`}
+  save();
+}
+
+function openSheet(html){$('sheet').innerHTML=html;$('back').hidden=false}
+function closeSheet(){$('back').hidden=true;$('sheet').innerHTML='';$('sheet').onclick=null}
+$('back').addEventListener('click',e=>{if(e.target===$('back'))closeSheet()});
+
+function turnSheet(pid,r){
+  const p=state.players.find(x=>x.id===pid),cur=p.turns[r];
+  let adds=cur>0?[cur]:[];
+  openSheet(`<h2>${esc(p.name)} · Round ${r+1}</h2><p>Tap points as dice are set aside. They add up.</p>
+   <div class="turn num" id="turnV">0</div><div class="trail num" id="trail"></div>
+   <div class="opts">${ADDS.map(v=>`<button type="button" class="opt num" data-add="${v}">+${fmt(v)}</button>`).join('')}</div>
+   <div class="row"><button type="button" class="btn" data-act="undo">Undo</button><button type="button" class="btn warn" data-act="farkle">Farkle</button><button type="button" class="btn go" data-act="save">Save</button></div>
+   <div class="row">${cur!=null?'<button type="button" class="btn" data-act="clear">Clear box</button>':''}<button type="button" class="btn" data-act="close">Cancel</button></div>`);
+  const show=()=>{const s=adds.reduce((a,b)=>a+b,0);$('turnV').textContent=fmt(s);$('trail').textContent=adds.length>1?adds.map(fmt).join(' + '):''};
+  show();
+  const set=v=>{while(p.turns.length<r)p.turns.push(null);p.turns[r]=v};
+  $('sheet').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.add){adds.push(+b.dataset.add);return show()}
+    const a=b.dataset.act;
+    if(a==='undo'){adds.pop();return show()}
+    if(a==='save'){const s=adds.reduce((x,y)=>x+y,0);if(!s)return;const before=total(p)-(cur||0);set(s);
+      if(before<TARGET&&before+s>=TARGET)celebrate('🎲 '+fmt(TARGET)+'! 🎲',true)}
+    else if(a==='farkle'){set(0);celebrate('FARKLE!',false)}
+    else if(a==='clear'){if(r===p.turns.length-1){p.turns.pop();while(p.turns.length&&p.turns[p.turns.length-1]==null)p.turns.pop()}else p.turns[r]=null}
+    closeSheet();render();
+  };
+}
+function playerSheet(pid){
+  const p=state.players.find(x=>x.id===pid);
+  openSheet(`<h2>Player</h2><p>Change the name or take this player off the card.</p>
+   <input class="name" id="nameIn" maxlength="16" autocomplete="off" value="${esc(p.name)}">
+   <div class="row"><button type="button" class="btn go" data-act="ok">Save</button></div>
+   <div class="row">${state.players.length>1?'<button type="button" class="btn warn" data-act="rm">Remove player</button>':''}<button type="button" class="btn" data-act="close">Cancel</button></div>`);
+  const ok=()=>{p.name=$('nameIn').value.trim()||p.name;closeSheet();render()};
+  $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
+  $('sheet').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.act==='ok')return ok();
+    if(b.dataset.act==='rm')state.players=state.players.filter(x=>x.id!==pid);
+    closeSheet();render();
+  };
+}
+function newGameSheet(){
+  openSheet(`<h2>New game</h2><p>This clears every score. Players and names stay.</p>
+   <div class="row"><button type="button" class="btn go" data-act="ok">Clear scores</button><button type="button" class="btn" data-act="close">Cancel</button></div>`);
+  $('sheet').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.act==='ok')state.players.forEach(p=>p.turns=[]);
+    closeSheet();render();
+  };
+}
+function rulesSheet(){
+  openSheet(`<h2>Scoring</h2><p>Common rules. House rules vary, so play yours.</p>
+   <table class="rules">${RULES.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')}</table>
+   <p>Many tables require 500 in one turn to get on the board. First to ${fmt(TARGET)} triggers a last turn for everyone else.</p>
+   <div class="row"><button type="button" class="btn" data-act="close">Close</button></div>`);
+  $('sheet').onclick=e=>{if(e.target.closest('button'))closeSheet()};
+}
+$('card').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r!=null)turnSheet(b.dataset.p,+b.dataset.r);else if(b.dataset.p)playerSheet(b.dataset.p);
+});
+$('addBtn').addEventListener('click',()=>{
+  if(state.players.length>=8)return;
+  state.players.push({id:uid(),name:'Player '+(state.players.length+1),turns:[]});render();
+});
+$('newBtn').addEventListener('click',newGameSheet);
+$('rulesBtn').addEventListener('click',rulesSheet);
+
+function celebrate(text,confetti){
+  const ch=$('cheer');ch.textContent=text;ch.className='cheer'+(confetti?'':' bad');void ch.offsetWidth;ch.classList.add('go');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ch.style.opacity=1;setTimeout(()=>ch.style.opacity='',1800);return}
+  if(!confetti)return;
+  const cv=$('fx'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cv.hidden=false;x.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#f5c542','#ff8f8f','#ff6b6b','#5bc0eb','#c77dff','#ffffff'];
+  const P=[];for(let i=0;i<180;i++){const side=i%2,a=(side?Math.PI*0.62:Math.PI*0.38)+(Math.random()-.5)*.7,v=9+Math.random()*11;
+    P.push({x:side?W+10:-10,y:H*.72,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]})}
+  const t0=performance.now();
+  (function tick(t){const el=t-t0;x.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-el/2800);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+1);x.restore()}
+    if(el<2800)requestAnimationFrame(tick);else{x.clearRect(0,0,W,H);cv.hidden=true}})(t0);
+}
+function start(d){load(d);render()}
+const hot=window.claude&&window.claude.hot;
+try{if(hot&&hot.snapshot)hot.snapshot(()=>state)}catch(e){}
+let hd=null;try{hd=hot&&hot.data||null}catch(e){}
+start(hd||{});
+try{if(hot&&hot.ready)hot.ready(d=>{if(d&&Array.isArray(d.players)&&d.players.length){state=d;render()}})}catch(e){}
+</script>
+</body>
+</html>
