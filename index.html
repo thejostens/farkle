@@ -149,7 +149,7 @@ const COLORS=['#f2c14e','#5bc0eb','#ff8f8f','#8fdc7a','#c9a0ff','#ff9f43','#4dd4
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
 const COMBOS=[
  {g:'s',l:'Single 1',d:[1],v:100},{g:'s',l:'Single 5',d:[5],v:50},
- {g:'t',l:'Three 1s',d:[1,1,1],v:1000},{g:'t',l:'Three 2s',d:[2,2,2],v:200},{g:'t',l:'Three 3s',d:[3,3,3],v:300},
+ {g:'t',l:'Three 1s',d:[1,1,1],v:300},{g:'t',l:'Three 2s',d:[2,2,2],v:200},{g:'t',l:'Three 3s',d:[3,3,3],v:300},
  {g:'t',l:'Three 4s',d:[4,4,4],v:400},{g:'t',l:'Three 5s',d:[5,5,5],v:500},{g:'t',l:'Three 6s',d:[6,6,6],v:600},
  {g:'b',l:'Four of a kind',d:['*','*','*','*'],v:1000},{g:'b',l:'Five of a kind',d:['*','*','*','*','*'],v:2000},
  {g:'b',l:'Six of a kind',d:['*','*','*','*','*','*'],v:3000},{g:'b',l:'Straight 1 to 6',d:[1,2,3,4,5,6],v:1500},
@@ -337,7 +337,7 @@ function celebrate(big,small,mode){
 }
 
 /* ---- self-update: compares this page's build with version.json on the server ---- */
-const BUILD='2026.12.27b';
+const BUILD='2026.12.31a';
 async function remoteBuild(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).build}
 function loadBuild(v){try{sessionStorage.setItem('upd',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v))}
 async function autoUpdate(){
